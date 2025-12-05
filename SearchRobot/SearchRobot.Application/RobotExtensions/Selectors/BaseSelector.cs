@@ -12,11 +12,17 @@ public abstract class BaseSelector : IQueueSelector
 
     public List<IQueue> Queues { get; init; } = [];
     public required IQueue OutputQueue { get; init; }
+
+    // FIX #3: Добавляем lock для защиты от race condition
+    // Проблема: RegisterQueue вызывается из разных потоков (из обработчика SubscribeAsync)
     public void RegisterQueue(IQueue queue)
     {
-        if (!Queues.Contains(queue))
+        lock (_sync)
         {
-            Queues.Add(queue);
+            if (!Queues.Contains(queue))
+            {
+                Queues.Add(queue);
+            }
         }
     }
 

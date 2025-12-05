@@ -38,4 +38,17 @@ public sealed class PriorityQueue : IQueue
         _queue.Writer.TryComplete();
         return ValueTask.CompletedTask;
     }
+
+    // FIX #6: Добавляем Equals/GetHashCode для корректной работы с Contains() в RegisterQueue
+    // Проблема: без этого RegisterQueue будет добавлять дубликаты очередей для одного приоритета
+    public override bool Equals(object? obj)
+        => obj is PriorityQueue other && Priority == other.Priority;
+
+    public override int GetHashCode() => Priority.GetHashCode();
+
+    public static bool operator ==(PriorityQueue? left, PriorityQueue? right)
+        => left?.Equals(right) ?? right is null;
+
+    public static bool operator !=(PriorityQueue? left, PriorityQueue? right)
+        => !(left == right);
 }

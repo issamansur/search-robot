@@ -7,10 +7,12 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.4" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="9.0.1" />
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="7.2.0" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\SearchRobot.Application\SearchRobot.Application.csproj" />
     <ProjectReference Include="..\SearchRobot.Infrastructure\SearchRobot.Infrastructure.csproj" />
   </ItemGroup>
 

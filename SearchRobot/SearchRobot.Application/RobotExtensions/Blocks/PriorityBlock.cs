@@ -27,22 +27,32 @@ public class PriorityBlock : BaseComplexBlock
     {
         var inputQueue = _queueFactory.CreateSimpleQueue(QueuesConstants.BeforePriorityQueueName);
 
+        // FIX #1: Используем TasksExtensions.StartLongRunning для единообразия с PolitenessBlock
+        // и чтобы работало с обеими реализациями очередей (InMemory блокирует, RabbitMQ - нет)
         // Subscribe on event from input queue (for routing)
-        await inputQueue.SubscribeAsync(async (urlObject) =>
-            {
-                var queueKey = await _router.RouteAsync(urlObject, cancellationToken);
-                var queue = _queueFactory.CreatePriorityQueue(queueKey);
-                _selector.RegisterQueue(queue);
-            },
-            cancellationToken
+        _ = TasksExtensions.StartLongRunning(
+            async ct => await inputQueue.SubscribeAsync(async (urlObject) =>
+                {
+                    var queueKey = await _router.RouteAsync(urlObject, ct);
+                    var queue = _queueFactory.CreatePriorityQueue(queueKey);
+                    _selector.RegisterQueue(queue);
+                    await queue.EnqueueAsync(urlObject, ct);
+                },
+                ct
+            ), cancellationToken
         );
 
         var outputQueue = _queueFactory.CreateSimpleQueue(QueuesConstants.BetweenPriorityAndPolitenessQueueName);
 
+        // FIX #1: Запускаем селектор в фоновой задаче для единообразия
         // Handle messages from middle queues (for selection)
-        await foreach (var urlObject in _selector.SelectAsync(cancellationToken))
-        {
-            await outputQueue.EnqueueAsync(urlObject, cancellationToken);
-        }
+        _ = TasksExtensions.StartLongRunning(async ct =>
+            {
+                await foreach (var urlObject in _selector.SelectAsync(ct))
+                {
+                    await outputQueue.EnqueueAsync(urlObject, ct);
+                }
+            }, cancellationToken
+        );
     }
 }

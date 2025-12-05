@@ -97,9 +97,11 @@ public class RabbitMqConsumer : IQueueConsumer, IAsyncDisposable
             );
         };
 
+        // FIX #4: Устанавливаем autoAck: false, так как вручную вызываем BasicAckAsync
+        // Проблема: был конфликт - autoAck: true + ручной BasicAckAsync
         await _channel.BasicConsumeAsync(
             queue: queue,
-            autoAck: true,
+            autoAck: false,
             consumer: consumer,
             cancellationToken: cancellationToken
         );

@@ -15,8 +15,6 @@ public class PolitenessRouter: BaseRouter<string>
     public override async Task<string> RouteAsync(UrlObject urlObject, CancellationToken cancellationToken)
     {
         var domain = UrlUtils.GetDomain(urlObject);
-        //var queue = QueueFactory.CreatePolitenessQueue(domain);
-        //await queue.EnqueueAsync(urlObject, cancellationToken);
         return domain;
     }
 }

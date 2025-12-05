@@ -1,19 +1,22 @@
-using RabbitMQ.Client;
-using SearchRobot.Application.Services;
 using SearchRobot.Application.Services.MessageBroker;
-using SearchRobot.Infrastructure.Services;
+using SearchRobot.Infrastructure.Options;
 using SearchRobot.Infrastructure.Services.RabbitMq;
 
 namespace SearchRobot.WebApi;
 
 public static class DependencyInjection
 {
-    public static void AddMessageBroker(IServiceCollection services, IConfiguration configuration)
+    // DI Integration: Регистрация инфраструктурных компонентов (RabbitMQ)
+    public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        // Add RabbitMQ
+        // Настройки RabbitMQ из appsettings.json (секция "RabbitMQ")
+        services.Configure<RabbitMqOptions>(configuration.GetSection("RabbitMQ"));
+
+        // RabbitMQ сервисы (Singleton для переиспользования подключений)
         services.AddSingleton<RabbitMqConnectionManager>();
         services.AddSingleton<IQueueProducer, RabbitMqProducer>();
+        services.AddSingleton<IQueueConsumer, RabbitMqConsumer>();
 
-        // Add blocks
+        return services;
     }
 }

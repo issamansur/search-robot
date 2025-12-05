@@ -24,9 +24,13 @@ public sealed class PolitenessQueue : IQueue
         await _queue.Writer.WriteAsync(url, cancellationToken);
     }
 
+    // FIX #7: Обновляем LastRequestTime при извлечении элемента для реализации вежливости
+    // Проблема: LastRequestTime не обновлялся, что делало его бесполезным для реализации задержек между запросами
     public async Task<UrlObject?> DequeueAsync(CancellationToken cancellationToken)
     {
-        return await _queue.Reader.ReadAsync(cancellationToken);
+        var result = await _queue.Reader.ReadAsync(cancellationToken);
+        LastRequestTime = DateTime.UtcNow;
+        return result;
     }
 
     public async Task SubscribeAsync(Func<UrlObject, Task> onMessage, CancellationToken cancellationToken = default)
@@ -40,4 +44,17 @@ public sealed class PolitenessQueue : IQueue
         _queue.Writer.TryComplete();
         return ValueTask.CompletedTask;
     }
+
+    // FIX #6: Добавляем Equals/GetHashCode для корректной работы с Contains() в RegisterQueue
+    // Проблема: без этого RegisterQueue будет добавлять дубликаты очередей для одного домена
+    public override bool Equals(object? obj)
+        => obj is PolitenessQueue other && Domain == other.Domain;
+
+    public override int GetHashCode() => Domain.GetHashCode();
+
+    public static bool operator ==(PolitenessQueue? left, PolitenessQueue? right)
+        => left?.Equals(right) ?? right is null;
+
+    public static bool operator !=(PolitenessQueue? left, PolitenessQueue? right)
+        => !(left == right);
 }

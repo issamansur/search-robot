@@ -34,6 +34,7 @@ public class PolitenessBlock : BaseComplexBlock
                     var queueKey = await _router.RouteAsync(urlObject, ct);
                     var queue = _queueFactory.CreatePolitenessQueue(queueKey);
                     _selector.RegisterQueue(queue);
+                    await queue.EnqueueAsync(urlObject, ct);
                 },
                 ct
             ), cancellationToken
