@@ -1,7 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using SearchRobot.Application.RobotExtensions.Common.Constants;
-using SearchRobot.Application.RobotExtensions.SortQueues.RabbitMq;
-using SearchRobot.Domain.Entities;
+using SearchRobot.Application.RobotExtensions.ScanFrontiers;
 
 namespace SearchRobot.WebApi.Controllers;
 
@@ -9,35 +7,30 @@ namespace SearchRobot.WebApi.Controllers;
 [Route("api/[controller]")]
 public class TestPipelineController : ControllerBase
 {
-    private readonly IQueueFactory _queueFactory;
+    private readonly ScanFrontier _scanFrontier;
 
-    public TestPipelineController(IQueueFactory queueFactory)
+    public TestPipelineController(ScanFrontier scanFrontier)
     {
-        _queueFactory = queueFactory;
+        _scanFrontier = scanFrontier;
     }
 
     /// <summary>
-    /// Добавить URL в начало конвейера (BeforePriorityQueue)
+    /// Добавить URL в начало конвейера
     /// </summary>
     [HttpPost("add-url")]
     public async Task<IActionResult> AddUrl([FromBody] string url, CancellationToken cancellationToken)
     {
-        var urlObject = new UrlObject(url);
-        var inputQueue = _queueFactory.CreateSimpleQueue(QueuesConstants.BeforePriorityQueueName);
-
-        await inputQueue.EnqueueAsync(urlObject, cancellationToken);
-
+        await _scanFrontier.AddUrlAsync(url, cancellationToken);
         return Ok(new { message = "URL добавлен в конвейер", url });
     }
 
     /// <summary>
-    /// Получить URL из конца конвейера (AfterPolitenessQueue)
+    /// Получить URL из конца конвейера
     /// </summary>
     [HttpGet("get-url")]
     public async Task<IActionResult> GetUrl(CancellationToken cancellationToken)
     {
-        var outputQueue = _queueFactory.CreateSimpleQueue(QueuesConstants.AfterPolitenessQueueName);
-        var urlObject = await outputQueue.DequeueAsync(cancellationToken);
+        var urlObject = await _scanFrontier.TryGetUrlAsync(cancellationToken);
 
         if (urlObject is null)
         {
@@ -62,13 +55,7 @@ public class TestPipelineController : ControllerBase
             "https://google.com/maps",
         };
 
-        var inputQueue = _queueFactory.CreateSimpleQueue(QueuesConstants.BeforePriorityQueueName);
-
-        foreach (var url in urls)
-        {
-            var urlObject = new UrlObject(url);
-            await inputQueue.EnqueueAsync(urlObject, cancellationToken);
-        }
+        await _scanFrontier.AddUrlsAsync(urls, cancellationToken);
 
         return Ok(new
         {

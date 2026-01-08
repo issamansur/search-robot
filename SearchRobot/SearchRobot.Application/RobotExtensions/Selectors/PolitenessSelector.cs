@@ -39,7 +39,7 @@ public class PolitenessSelector : BaseSelector
             {
                 var timeSinceLastRequest = DateTime.UtcNow - lastRequestTime;
                 if (timeSinceLastRequest < DelayBetweenRequests)
-                {
+                {   
                     continue;
                 }
             }
