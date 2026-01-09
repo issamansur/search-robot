@@ -10,7 +10,7 @@ public class PolitenessSelector : BaseSelector
 {
     private int _currentIndex;
 
-    private readonly ConcurrentDictionary<IQueue, DateTime> _lastRequestTimes = new();
+    private readonly ConcurrentDictionary<IQueue, (DateTime LastRequest, DateTime AddedAt)> _lastRequestTimes = new();
 
     private TimeSpan DelayBetweenRequests { get; set; } = TimeSpan.FromSeconds(1);
 
@@ -35,11 +35,12 @@ public class PolitenessSelector : BaseSelector
 
             var queue = qs[idx];
 
-            if (_lastRequestTimes.TryGetValue(queue, out var lastRequestTime))
+            if (_lastRequestTimes.TryGetValue(queue, out var timeInfo))
             {
-                var timeSinceLastRequest = DateTime.UtcNow - lastRequestTime;
+                var timeSinceLastRequest = DateTime.UtcNow - timeInfo.LastRequest;
                 if (timeSinceLastRequest < DelayBetweenRequests)
-                {   
+                {
+                    // Еще рано обращаться к этому домену, пропускаем
                     continue;
                 }
             }
@@ -52,7 +53,10 @@ public class PolitenessSelector : BaseSelector
                 var url = await queue.DequeueAsync(cts.Token);
                 if (url is null) continue;
 
-                _lastRequestTimes[queue] = DateTime.UtcNow;
+                var now = DateTime.UtcNow;
+                _lastRequestTimes[queue] = (LastRequest: now,
+                    AddedAt: timeInfo.AddedAt == default ? now : timeInfo.AddedAt);
+
                 return url;
             }
             catch (OperationCanceledException)
