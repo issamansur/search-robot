@@ -1,3 +1,4 @@
+using Microsoft.OpenApi;
 using SearchRobot.Application.RobotExtensions;
 using SearchRobot.WebApi;
 
@@ -10,7 +11,7 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen(options =>
 {
-    options.SwaggerDoc("v1", new()
+    options.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "Search Robot API",
         Version = "v1",
