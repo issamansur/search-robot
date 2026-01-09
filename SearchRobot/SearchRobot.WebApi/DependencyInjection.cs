@@ -1,3 +1,4 @@
+using RabbitMQ.Client;
 using SearchRobot.Application.Services.MessageBroker;
 using SearchRobot.Infrastructure.Options;
 using SearchRobot.Infrastructure.Services.RabbitMq;
@@ -16,6 +17,25 @@ public static class DependencyInjection
         services.AddSingleton<RabbitMqConnectionManager>();
         services.AddSingleton<IQueueProducer, RabbitMqProducer>();
         services.AddSingleton<IQueueConsumer, RabbitMqConsumer>();
+
+        // Health Check для RabbitMQ
+        var rabbitMqOptions = configuration.GetSection("RabbitMQ").Get<RabbitMqOptions>();
+        if (rabbitMqOptions != null)
+        {
+            var connectionString = $"amqp://{rabbitMqOptions.User}:{rabbitMqOptions.Password}@{rabbitMqOptions.Host}:{rabbitMqOptions.Port}";
+
+            services
+                .AddSingleton<IConnection>(_ =>
+                {
+                    var factory = new ConnectionFactory
+                    {
+                        Uri = new Uri(connectionString),
+                    };
+                    return factory.CreateConnectionAsync().GetAwaiter().GetResult();
+                })
+                .AddHealthChecks()
+                .AddRabbitMQ();
+        }
 
         return services;
     }

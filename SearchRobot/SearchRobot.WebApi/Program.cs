@@ -43,4 +43,7 @@ app.UseAuthorization();
 
 app.MapControllers();
 
+// Health Check endpoint
+app.MapHealthChecks("/health");
+
 app.Run();
