@@ -23,7 +23,7 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddInfrastructure(builder.Configuration);
 
 // DI Integration: Регистрация компонентов конвейера обработки ссылок
-// Автоматически запустит UrlProcessingPipelineService при старте приложения
+// Автоматически запустит ScanFrontier (BackgroundService) при старте приложения
 builder.Services.AddRobotExtensions();
 
 var app = builder.Build();

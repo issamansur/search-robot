@@ -3,7 +3,6 @@ using SearchRobot.Application.RobotExtensions.Blocks;
 using SearchRobot.Application.RobotExtensions.Routers;
 using SearchRobot.Application.RobotExtensions.ScanFrontiers;
 using SearchRobot.Application.RobotExtensions.Selectors;
-using SearchRobot.Application.RobotExtensions.Services;
 using SearchRobot.Application.RobotExtensions.SortQueues.RabbitMq;
 
 namespace SearchRobot.Application.RobotExtensions;
@@ -28,11 +27,10 @@ public static class DependencyInjection
         services.AddSingleton<PriorityBlock>();
         services.AddSingleton<PolitenessBlock>();
 
-        // BackgroundService для автоматического запуска конвейера
-        services.AddHostedService<UrlProcessingPipelineService>();
-
-        // Фасад для удобной работы со Scan Frontier
+        // ScanFrontier: Фасад + BackgroundService для запуска конвейера
+        // Регистрируем как Singleton и как HostedService одновременно
         services.AddSingleton<ScanFrontier>();
+        services.AddHostedService(provider => provider.GetRequiredService<ScanFrontier>());
 
         return services;
     }

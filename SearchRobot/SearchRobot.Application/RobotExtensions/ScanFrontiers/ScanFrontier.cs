@@ -1,4 +1,7 @@
 using System.Runtime.CompilerServices;
+using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
+using SearchRobot.Application.RobotExtensions.Blocks;
 using SearchRobot.Application.RobotExtensions.Common.Constants;
 using SearchRobot.Application.RobotExtensions.SortQueues.RabbitMq;
 using SearchRobot.Domain.Entities;
@@ -9,14 +12,53 @@ namespace SearchRobot.Application.RobotExtensions.ScanFrontiers;
 /// Фасад для работы со Scan Frontier.
 /// Предоставляет простой API для добавления URL в конвейер и получения обработанных URL.
 /// Скрывает внутреннюю сложность блоков, роутеров, селекторов и очередей.
+/// Запускается автоматически как BackgroundService при старте приложения.
 /// </summary>
-public class ScanFrontier
+public class ScanFrontier : BackgroundService
 {
     private readonly IQueueFactory _queueFactory;
+    private readonly PriorityBlock _priorityBlock;
+    private readonly PolitenessBlock _politenessBlock;
+    private readonly ILogger<ScanFrontier> _logger;
 
-    public ScanFrontier(IQueueFactory queueFactory)
+    public ScanFrontier(
+        IQueueFactory queueFactory,
+        PriorityBlock priorityBlock,
+        PolitenessBlock politenessBlock,
+        ILogger<ScanFrontier> logger)
     {
         _queueFactory = queueFactory;
+        _priorityBlock = priorityBlock;
+        _politenessBlock = politenessBlock;
+        _logger = logger;
+    }
+
+    /// <summary>
+    /// Запуск конвейера обработки URL (PriorityBlock -> PolitenessBlock).
+    /// Вызывается автоматически при старте приложения.
+    /// </summary>
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    {
+        _logger.LogInformation("🚀 ScanFrontier запускается...");
+
+        // Выстраиваем цепочку блоков: PriorityBlock -> PolitenessBlock
+        _priorityBlock.AddNext(_politenessBlock);
+
+        _logger.LogInformation("✅ Цепочка блоков выстроена: PriorityBlock -> PolitenessBlock");
+
+        // Запускаем конвейер (StartAsync запустит все блоки последовательно)
+        await _priorityBlock.StartAsync(stoppingToken);
+
+        _logger.LogInformation("✅ ScanFrontier успешно запущен!");
+
+        // Ждем отмены (когда приложение завершается)
+        await Task.Delay(Timeout.Infinite, stoppingToken);
+    }
+
+    public override Task StopAsync(CancellationToken cancellationToken)
+    {
+        _logger.LogInformation("🛑 ScanFrontier останавливается...");
+        return base.StopAsync(cancellationToken);
     }
 
     /// <summary>
