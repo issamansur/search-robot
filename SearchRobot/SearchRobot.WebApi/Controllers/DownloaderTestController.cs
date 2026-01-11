@@ -85,7 +85,7 @@ public class DownloaderTestController : ControllerBase
             statusCodeName = result.HttpStatusCode.ToString(),
             contentLength = result.Content?.Length ?? 0,
             contentPreview = result.Content?.Length > 200
-                ? result.Content.Substring(0, 200) + "..."
+                ? result.Content[..200] + "..."
                 : result.Content,
             redirectUrl = result.RedirectUrl,
             errorMessage = result.ErrorMessage,
