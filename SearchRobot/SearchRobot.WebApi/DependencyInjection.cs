@@ -1,7 +1,9 @@
 using RabbitMQ.Client;
+using SearchRobot.Application.Services.ContentAnalyzer;
 using SearchRobot.Application.Services.HtmlDownloader;
 using SearchRobot.Application.Services.MessageBroker;
 using SearchRobot.Infrastructure.Options;
+using SearchRobot.Infrastructure.Services.ContentAnalyzer;
 using SearchRobot.Infrastructure.Services.HtmlDownloader;
 using SearchRobot.Infrastructure.Services.RabbitMq;
 
@@ -56,6 +58,9 @@ public static class DependencyInjection
 
         // HTML Downloader сервис
         services.AddSingleton<IHtmlDownloader, HttpClientHtmlDownloader>();
+
+        // Content Analyzer сервис для парсинга HTML
+        services.AddSingleton<IContentAnalyzer, HtmlContentAnalyzer>();
 
         // HttpClient для HTML Downloader с Polly policies
         services.AddHttpClient("HtmlDownloader")
