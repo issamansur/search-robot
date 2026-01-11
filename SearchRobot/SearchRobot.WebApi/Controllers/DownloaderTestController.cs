@@ -8,19 +8,11 @@ namespace SearchRobot.WebApi.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/test/[controller]")]
-public class DownloaderTestController : ControllerBase
+public class DownloaderTestController(
+    IHtmlDownloader htmlDownloader,
+    ILogger<DownloaderTestController> logger)
+    : ControllerBase
 {
-    private readonly IHtmlDownloader _htmlDownloader;
-    private readonly ILogger<DownloaderTestController> _logger;
-
-    public DownloaderTestController(
-        IHtmlDownloader htmlDownloader,
-        ILogger<DownloaderTestController> logger)
-    {
-        _htmlDownloader = htmlDownloader;
-        _logger = logger;
-    }
-
     /// <summary>
     /// Тестовая загрузка HTML страницы.
     /// GET /api/test/DownloaderTest/download?url=https://example.com
@@ -33,9 +25,9 @@ public class DownloaderTestController : ControllerBase
             return BadRequest(new { error = "URL parameter is required" });
         }
 
-        _logger.LogInformation("Testing download for URL: {Url}", url);
+        logger.LogInformation("Testing download for URL: {Url}", url);
 
-        var result = await _htmlDownloader.DownloadAsync(url, cancellationToken);
+        var result = await htmlDownloader.DownloadAsync(url, cancellationToken);
 
         return Ok(new
         {
@@ -66,7 +58,7 @@ public class DownloaderTestController : ControllerBase
             return BadRequest(new { error = "URL is required" });
         }
 
-        _logger.LogInformation("Testing custom download for URL: {Url}", request.Url);
+        logger.LogInformation("Testing custom download for URL: {Url}", request.Url);
 
         var options = new DownloadOptions
         {
@@ -76,7 +68,7 @@ public class DownloaderTestController : ControllerBase
             UserAgent = request.UserAgent ?? "SearchRobot/1.0 (test)"
         };
 
-        var result = await _htmlDownloader.DownloadAsync(request.Url, options, cancellationToken);
+        var result = await htmlDownloader.DownloadAsync(request.Url, options, cancellationToken);
 
         return Ok(new
         {
@@ -107,9 +99,9 @@ public class DownloaderTestController : ControllerBase
             return BadRequest(new { error = "URLs array is required" });
         }
 
-        _logger.LogInformation("Testing batch download for {Count} URLs", request.Urls.Length);
+        logger.LogInformation("Testing batch download for {Count} URLs", request.Urls.Length);
 
-        var tasks = request.Urls.Select(url => _htmlDownloader.DownloadAsync(url, cancellationToken));
+        var tasks = request.Urls.Select(url => htmlDownloader.DownloadAsync(url, cancellationToken));
         var results = await Task.WhenAll(tasks);
 
         return Ok(new

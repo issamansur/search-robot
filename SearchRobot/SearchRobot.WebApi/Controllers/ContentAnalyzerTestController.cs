@@ -9,22 +9,12 @@ namespace SearchRobot.WebApi.Controllers;
 /// </summary>
 [ApiController]
 [Route("api/test/[controller]")]
-public class ContentAnalyzerTestController : ControllerBase
+public class ContentAnalyzerTestController(
+    IContentAnalyzer contentAnalyzer,
+    IHtmlDownloader htmlDownloader,
+    ILogger<ContentAnalyzerTestController> logger)
+    : ControllerBase
 {
-    private readonly IContentAnalyzer _contentAnalyzer;
-    private readonly IHtmlDownloader _htmlDownloader;
-    private readonly ILogger<ContentAnalyzerTestController> _logger;
-
-    public ContentAnalyzerTestController(
-        IContentAnalyzer contentAnalyzer,
-        IHtmlDownloader htmlDownloader,
-        ILogger<ContentAnalyzerTestController> logger)
-    {
-        _contentAnalyzer = contentAnalyzer;
-        _htmlDownloader = htmlDownloader;
-        _logger = logger;
-    }
-
     /// <summary>
     /// Анализирует HTML контент (прямой ввод).
     /// POST /api/test/ContentAnalyzerTest/analyze
@@ -43,9 +33,9 @@ public class ContentAnalyzerTestController : ControllerBase
             return BadRequest(new { error = "Source URL is required" });
         }
 
-        _logger.LogInformation("Analyzing HTML content from: {Url}", request.SourceUrl);
+        logger.LogInformation("Analyzing HTML content from: {Url}", request.SourceUrl);
 
-        var result = await _contentAnalyzer.AnalyzeAsync(request.Html, request.SourceUrl, cancellationToken);
+        var result = await contentAnalyzer.AnalyzeAsync(request.Html, request.SourceUrl, cancellationToken);
 
         if (result.HasError)
         {
@@ -105,10 +95,10 @@ public class ContentAnalyzerTestController : ControllerBase
             return BadRequest(new { error = "URL parameter is required" });
         }
 
-        _logger.LogInformation("Downloading and analyzing: {Url}", url);
+        logger.LogInformation("Downloading and analyzing: {Url}", url);
 
         // Шаг 1: Загружаем HTML
-        var downloadResult = await _htmlDownloader.DownloadAsync(url, cancellationToken);
+        var downloadResult = await htmlDownloader.DownloadAsync(url, cancellationToken);
 
         if (!downloadResult.IsSuccess)
         {
@@ -123,7 +113,7 @@ public class ContentAnalyzerTestController : ControllerBase
         }
 
         // Шаг 2: Анализируем HTML
-        var analysisResult = await _contentAnalyzer.AnalyzeAsync(downloadResult.Content!, url, cancellationToken);
+        var analysisResult = await contentAnalyzer.AnalyzeAsync(downloadResult.Content!, url, cancellationToken);
 
         if (analysisResult.HasError)
         {
@@ -187,7 +177,7 @@ public class ContentAnalyzerTestController : ControllerBase
             return BadRequest(new { error = "URLs array is required" });
         }
 
-        _logger.LogInformation("Batch analyzing {Count} URLs", request.Urls.Length);
+        logger.LogInformation("Batch analyzing {Count} URLs", request.Urls.Length);
 
         var tasks = request.Urls.Select(url => AnalyzeUrlForBatch(url, cancellationToken));
         var results = await Task.WhenAll(tasks);
@@ -205,7 +195,7 @@ public class ContentAnalyzerTestController : ControllerBase
     {
         try
         {
-            var downloadResult = await _htmlDownloader.DownloadAsync(url, cancellationToken);
+            var downloadResult = await htmlDownloader.DownloadAsync(url, cancellationToken);
             if (!downloadResult.IsSuccess)
             {
                 return new BatchAnalysisResult
@@ -217,7 +207,7 @@ public class ContentAnalyzerTestController : ControllerBase
                 };
             }
 
-            var analysisResult = await _contentAnalyzer.AnalyzeAsync(downloadResult.Content!, url, cancellationToken);
+            var analysisResult = await contentAnalyzer.AnalyzeAsync(downloadResult.Content!, url, cancellationToken);
 
             return new BatchAnalysisResult
             {
@@ -243,7 +233,7 @@ public class ContentAnalyzerTestController : ControllerBase
         }
         catch (Exception ex)
         {
-            _logger.LogError(ex, "Error analyzing URL: {Url}", url);
+            logger.LogError(ex, "Error analyzing URL: {Url}", url);
             return new BatchAnalysisResult
             {
                 Url = url,

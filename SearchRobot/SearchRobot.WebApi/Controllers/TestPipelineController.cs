@@ -5,22 +5,15 @@ namespace SearchRobot.WebApi.Controllers;
 
 [ApiController]
 [Route("api/[controller]")]
-public class TestPipelineController : ControllerBase
+public class TestPipelineController(ScanFrontier scanFrontier) : ControllerBase
 {
-    private readonly ScanFrontier _scanFrontier;
-
-    public TestPipelineController(ScanFrontier scanFrontier)
-    {
-        _scanFrontier = scanFrontier;
-    }
-
     /// <summary>
     /// Добавить URL в начало конвейера
     /// </summary>
     [HttpPost("add-url")]
     public async Task<IActionResult> AddUrl([FromBody] string url, CancellationToken cancellationToken)
     {
-        await _scanFrontier.AddUrlAsync(url, cancellationToken);
+        await scanFrontier.AddUrlAsync(url, cancellationToken);
         return Ok(new { message = "URL добавлен в конвейер", url });
     }
 
@@ -30,7 +23,7 @@ public class TestPipelineController : ControllerBase
     [HttpGet("get-url")]
     public async Task<IActionResult> GetUrl(CancellationToken cancellationToken)
     {
-        var urlObject = await _scanFrontier.TryGetUrlAsync(cancellationToken);
+        var urlObject = await scanFrontier.TryGetUrlAsync(cancellationToken);
 
         if (urlObject is null)
         {
@@ -55,7 +48,7 @@ public class TestPipelineController : ControllerBase
             "https://google.com/maps",
         };
 
-        await _scanFrontier.AddUrlsAsync(urls, cancellationToken);
+        await scanFrontier.AddUrlsAsync(urls, cancellationToken);
 
         return Ok(new
         {
