@@ -7,24 +7,15 @@ namespace SearchRobot.Core.HtmlDownloader;
 /// Сервис для работы с robots.txt.
 /// Кэширует robots.txt для доменов и проверяет, разрешен ли URL для crawling.
 /// </summary>
-public class RobotsTxtService
+public class RobotsTxtService(
+    IHttpClientFactory httpClientFactory,
+    ILogger<RobotsTxtService> logger)
 {
-    private readonly IHttpClientFactory _httpClientFactory;
-    private readonly ILogger<RobotsTxtService> _logger;
-
     // Кэш robots.txt: domain -> RobotsTxtRules
     private readonly ConcurrentDictionary<string, RobotsTxtRules> _cache = new();
 
     // Время жизни кэша для robots.txt (24 часа)
     private static readonly TimeSpan CacheExpiration = TimeSpan.FromHours(24);
-
-    public RobotsTxtService(
-        IHttpClientFactory httpClientFactory,
-        ILogger<RobotsTxtService> logger)
-    {
-        _httpClientFactory = httpClientFactory;
-        _logger = logger;
-    }
 
     /// <summary>
     /// Проверяет, разрешен ли URL для указанного User-Agent согласно robots.txt.
@@ -44,7 +35,7 @@ public class RobotsTxtService
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to check robots.txt for URL: {Url}. Allowing by default.", url);
+            logger.LogWarning(ex, "Failed to check robots.txt for URL: {Url}. Allowing by default.", url);
             return true; // По умолчанию разрешаем, если не смогли проверить
         }
     }
@@ -64,11 +55,11 @@ public class RobotsTxtService
 
         // Загружаем robots.txt
         var robotsTxtUrl = $"{domain}/robots.txt";
-        _logger.LogDebug("Fetching robots.txt from: {Url}", robotsTxtUrl);
+        logger.LogDebug("Fetching robots.txt from: {Url}", robotsTxtUrl);
 
         try
         {
-            var client = _httpClientFactory.CreateClient("RobotsTxt");
+            var client = httpClientFactory.CreateClient("RobotsTxt");
             var response = await client.GetAsync(robotsTxtUrl, cancellationToken);
 
             // Получаем финальный URL после редиректов (wikipedia.org → en.wikipedia.org)
@@ -78,18 +69,18 @@ public class RobotsTxtService
             // Логируем редирект, если домен изменился
             if (finalDomain != domain)
             {
-                _logger.LogDebug("Robots.txt redirected: {OriginalDomain} → {FinalDomain}", domain, finalDomain);
+                logger.LogDebug("Robots.txt redirected: {OriginalDomain} → {FinalDomain}", domain, finalDomain);
             }
 
             string content;
             if (response.IsSuccessStatusCode)
             {
                 content = await response.Content.ReadAsStringAsync(cancellationToken);
-                _logger.LogDebug("Successfully fetched robots.txt from {FinalDomain}", finalDomain);
+                logger.LogDebug("Successfully fetched robots.txt from {FinalDomain}", finalDomain);
             }
             else
             {
-                _logger.LogDebug("No robots.txt found for {FinalDomain} (status: {StatusCode}). Allowing all.", finalDomain, response.StatusCode);
+                logger.LogDebug("No robots.txt found for {FinalDomain} (status: {StatusCode}). Allowing all.", finalDomain, response.StatusCode);
                 content = string.Empty; // Нет robots.txt - разрешаем все
             }
 
@@ -103,7 +94,7 @@ public class RobotsTxtService
         }
         catch (Exception ex)
         {
-            _logger.LogWarning(ex, "Failed to fetch robots.txt from {Domain}. Allowing all by default.", domain);
+            logger.LogWarning(ex, "Failed to fetch robots.txt from {Domain}. Allowing all by default.", domain);
             var rules = RobotsTxtRules.AllowAll();
             _cache[cacheKey] = rules;
             return rules;
@@ -114,7 +105,7 @@ public class RobotsTxtService
 /// <summary>
 /// Правила robots.txt для конкретного User-Agent.
 /// </summary>
-internal class RobotsTxtRules
+public class RobotsTxtRules
 {
     private readonly List<string> _disallowedPatterns = new();
     private readonly List<string> _allowedPatterns = new();
@@ -165,6 +156,7 @@ internal class RobotsTxtRules
 
     /// <summary>
     /// Парсит robots.txt контент для указанного User-Agent.
+    /// Сначала ищет конкретную секцию для User-Agent, если не находит - использует User-agent: *.
     /// </summary>
     public static RobotsTxtRules Parse(string content, string userAgent)
     {
@@ -174,24 +166,38 @@ internal class RobotsTxtRules
             return rules; // Пустой robots.txt - разрешаем все
 
         var lines = content.Split('\n', StringSplitOptions.RemoveEmptyEntries);
-        bool isRelevantSection = false;
+
+        // Шаг 1: Пытаемся найти конкретную секцию для нашего User-Agent
+        var specificRules = ParseForSpecificUserAgent(lines, userAgent);
+        if (specificRules._disallowedPatterns.Count > 0 || specificRules._allowedPatterns.Count > 0)
+        {
+            return specificRules; // Нашли конкретную секцию - используем только её
+        }
+
+        // Шаг 2: Если конкретной секции нет, используем User-agent: *
+        return ParseForSpecificUserAgent(lines, "*");
+    }
+
+    private static RobotsTxtRules ParseForSpecificUserAgent(string[] lines, string targetUserAgent)
+    {
+        var rules = new RobotsTxtRules();
+        bool inRelevantSection = false;
 
         foreach (var line in lines)
         {
             var trimmedLine = line.Trim();
 
-            // Пропускаем комментарии
+            // Пропускаем комментарии и пустые строки
             if (trimmedLine.StartsWith("#") || string.IsNullOrWhiteSpace(trimmedLine))
                 continue;
 
-            // User-agent directive
+            // User-agent directive начинает новую секцию
             if (trimmedLine.StartsWith("User-agent:", StringComparison.OrdinalIgnoreCase))
             {
                 var agent = trimmedLine.Substring("User-agent:".Length).Trim();
-                isRelevantSection = agent.Equals("*", StringComparison.OrdinalIgnoreCase) ||
-                                   agent.Equals(userAgent, StringComparison.OrdinalIgnoreCase);
+                inRelevantSection = agent.Equals(targetUserAgent, StringComparison.OrdinalIgnoreCase);
             }
-            else if (isRelevantSection)
+            else if (inRelevantSection)
             {
                 // Disallow directive
                 if (trimmedLine.StartsWith("Disallow:", StringComparison.OrdinalIgnoreCase))
