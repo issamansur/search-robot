@@ -101,8 +101,7 @@ public class InMemoryUrlSeenService(ILogger<InMemoryUrlSeenService> logger) : IU
 
         if (added)
         {
-            logger.LogDebug("Marked content hash {Hash} as seen (first URL: {Url})",
-                contentHash[..8], sourceUrl);
+            logger.LogDebug("Marked content hash {Hash} as seen (first URL: {Url})", contentHash, sourceUrl);
         }
         else
         {
