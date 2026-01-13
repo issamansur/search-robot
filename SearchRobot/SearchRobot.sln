@@ -13,7 +13,7 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SearchRobot.WebApi", "Searc
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SearchRobot.Core", "SearchRobot.Core", "{E1CF6DE6-A00A-4854-8E37-773661DAF7F3}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SearchRobot.Core.UrlFrontier", "SearchRobot.Core.UrlFrontier\SearchRobot.Core.UrlFrontier.csproj", "{F905AAB0-9B79-4854-8A0A-5A412814CCCE}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SearchRobot.Core.UrlFrontier.Infrastructure", "SearchRobot.Core.UrlFrontier.Infrastructure\SearchRobot.Core.UrlFrontier.Infrastructure.csproj", "{F905AAB0-9B79-4854-8A0A-5A412814CCCE}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SearchRobot.Core.Common", "SearchRobot.Core.Common\SearchRobot.Core.Common.csproj", "{A6631314-84BD-4FC7-A85D-43B250A8C394}"
 EndProject
@@ -32,6 +32,8 @@ EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SearchRobot.Core.UrlFrontier.Tests", "SearchRobot.Core.UrlFrontier.Tests\SearchRobot.Core.UrlFrontier.Tests.csproj", "{BDC2BB9D-E5E1-4167-99BB-A7F244438765}"
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "SearchRobot.Core.Tests", "SearchRobot.Core.Tests", "{CD9375DF-61D6-4A16-AEE8-C6FD8010AB54}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SearchRobot.Core.UrlFrontier.Abstractions", "SearchRobot.Core.UrlFrontier.Abstractions\SearchRobot.Core.UrlFrontier.Abstractions.csproj", "{94037F5B-3733-4423-81D8-E1D984FF39AA}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -199,6 +201,18 @@ Global
 		{BDC2BB9D-E5E1-4167-99BB-A7F244438765}.Release|x64.Build.0 = Release|Any CPU
 		{BDC2BB9D-E5E1-4167-99BB-A7F244438765}.Release|x86.ActiveCfg = Release|Any CPU
 		{BDC2BB9D-E5E1-4167-99BB-A7F244438765}.Release|x86.Build.0 = Release|Any CPU
+		{94037F5B-3733-4423-81D8-E1D984FF39AA}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{94037F5B-3733-4423-81D8-E1D984FF39AA}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{94037F5B-3733-4423-81D8-E1D984FF39AA}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{94037F5B-3733-4423-81D8-E1D984FF39AA}.Debug|x64.Build.0 = Debug|Any CPU
+		{94037F5B-3733-4423-81D8-E1D984FF39AA}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{94037F5B-3733-4423-81D8-E1D984FF39AA}.Debug|x86.Build.0 = Debug|Any CPU
+		{94037F5B-3733-4423-81D8-E1D984FF39AA}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{94037F5B-3733-4423-81D8-E1D984FF39AA}.Release|Any CPU.Build.0 = Release|Any CPU
+		{94037F5B-3733-4423-81D8-E1D984FF39AA}.Release|x64.ActiveCfg = Release|Any CPU
+		{94037F5B-3733-4423-81D8-E1D984FF39AA}.Release|x64.Build.0 = Release|Any CPU
+		{94037F5B-3733-4423-81D8-E1D984FF39AA}.Release|x86.ActiveCfg = Release|Any CPU
+		{94037F5B-3733-4423-81D8-E1D984FF39AA}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -213,5 +227,6 @@ Global
 		{0529E799-71DD-4A83-9D69-011D188630B7} = {CD9375DF-61D6-4A16-AEE8-C6FD8010AB54}
 		{0A6AA9B1-C8EE-455D-B4F7-EADCB38E6C21} = {CD9375DF-61D6-4A16-AEE8-C6FD8010AB54}
 		{BDC2BB9D-E5E1-4167-99BB-A7F244438765} = {CD9375DF-61D6-4A16-AEE8-C6FD8010AB54}
+		{94037F5B-3733-4423-81D8-E1D984FF39AA} = {E1CF6DE6-A00A-4854-8E37-773661DAF7F3}
 	EndGlobalSection
 EndGlobal

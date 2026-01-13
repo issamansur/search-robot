@@ -1,5 +1,4 @@
 using Microsoft.OpenApi;
-using SearchRobot.Application.RobotExtensions;
 using SearchRobot.WebApi;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,12 +18,7 @@ builder.Services.AddSwaggerGen(options =>
     });
 });
 
-// DI Integration: Регистрация инфраструктурных компонентов (RabbitMQ)
 builder.Services.AddInfrastructure(builder.Configuration);
-
-// DI Integration: Регистрация компонентов конвейера обработки ссылок
-// Автоматически запустит ScanFrontier (BackgroundService) при старте приложения
-builder.Services.AddRobotExtensions();
 
 var app = builder.Build();
 

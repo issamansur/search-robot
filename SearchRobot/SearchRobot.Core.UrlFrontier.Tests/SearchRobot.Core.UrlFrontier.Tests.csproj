@@ -25,7 +25,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\SearchRobot.Core.UrlFrontier\SearchRobot.Core.UrlFrontier.csproj" />
+        <ProjectReference Include="..\SearchRobot.Core.UrlFrontier.Infrastructure\SearchRobot.Core.UrlFrontier.Infrastructure.csproj" />
     </ItemGroup>
 
     <ItemGroup>

@@ -12,6 +12,10 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SearchRobot.Application\SearchRobot.Application.csproj" />
+    <ProjectReference Include="..\SearchRobot.Core.ContentParser\SearchRobot.Core.ContentParser.csproj" />
+    <ProjectReference Include="..\SearchRobot.Core.ContentSeen\SearchRobot.Core.ContentSeen.csproj" />
+    <ProjectReference Include="..\SearchRobot.Core.HtmlDownloader\SearchRobot.Core.HtmlDownloader.csproj" />
+    <ProjectReference Include="..\SearchRobot.Core.UrlFrontier.Infrastructure\SearchRobot.Core.UrlFrontier.Infrastructure.csproj" />
     <ProjectReference Include="..\SearchRobot.Infrastructure\SearchRobot.Infrastructure.csproj" />
   </ItemGroup>
 

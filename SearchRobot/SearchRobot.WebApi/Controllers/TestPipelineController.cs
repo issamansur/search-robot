@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using SearchRobot.Application.RobotExtensions.ScanFrontiers;
+using SearchRobot.Core.UrlFrontier.Infrastructure;
 
 namespace SearchRobot.WebApi.Controllers;
 
