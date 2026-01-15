@@ -12,13 +12,20 @@ public class SimpleMqQueue<T>(string name, IQueueProducer producer, IQueueConsum
 
     public override async Task<T?> DequeueAsync(CancellationToken cancellationToken)
     {
-        var message = await consumer.GetMessageAsync<T>(
-            QueueName,
-            autoAck: false,
-            cancellationToken
-        );
+        try
+        {
+            var message = await consumer.GetMessageAsync<T>(
+                QueueName,
+                autoAck: false,
+                cancellationToken
+            );
 
-        return message;
+            return message;
+        }
+        catch (OperationCanceledException)
+        {
+            return default;
+        }
     }
 
     public override Task SubscribeAsync(Func<T, Task> onMessage, CancellationToken ct = default)

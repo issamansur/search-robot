@@ -2,6 +2,8 @@ namespace SearchRobot.Core.UrlFrontier.Abstractions.Queues;
 
 public interface IQueue<T> : IAsyncDisposable
 {
+    public string QueueName { get; }
+
     public Task EnqueueAsync(T element, CancellationToken cancellationToken);
     public Task<T?> DequeueAsync(CancellationToken cancellationToken);
 

@@ -11,7 +11,7 @@ public class PolitenessSelector : BaseSelector<UrlObject>
 
     private readonly ConcurrentDictionary<IQueue<UrlObject>, (DateTime LastRequest, DateTime AddedAt)> _lastRequestTimes = new();
 
-    private TimeSpan DelayBetweenRequests { get; set; } = TimeSpan.FromSeconds(1);
+    public TimeSpan DelayBetweenRequests => TimeSpan.FromSeconds(1);
 
     public override async Task<UrlObject?> TryDequeueOnceAsync(CancellationToken cancellationToken)
     {
