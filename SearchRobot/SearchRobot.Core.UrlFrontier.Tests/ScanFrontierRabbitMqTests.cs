@@ -4,19 +4,30 @@ using SearchRobot.Core.UrlFrontier.Tests.Fixtures;
 
 namespace SearchRobot.Core.UrlFrontier.Tests;
 
-[CollectionDefinition("NonParallel", DisableParallelization = true)]
-public class ScanFrontierRabbitMqTests : IClassFixture<RabbitMqFixture>
+public class ScanFrontierRabbitMqTests : IClassFixture<RabbitMqFixture>, IAsyncLifetime
 {
     private readonly RabbitMqFixture _fixture;
     private readonly ScanFrontier _sut;
-    private readonly int _delayBetweenRequests;
-    private readonly int DefaultDelayOfRequest = 500;
+    private readonly TimeSpan _delayBetweenRequests;
+    private readonly TimeSpan DefaultDelayOfRequest = TimeSpan.FromMilliseconds(750);
 
     public ScanFrontierRabbitMqTests(RabbitMqFixture fixture)
     {
         _fixture = fixture;
         _sut = _fixture.ScanFrontier;
-        _delayBetweenRequests = (int)_fixture.PolitenessSelector.DelayBetweenRequests.TotalMilliseconds;
+        _delayBetweenRequests = _fixture.PolitenessSelector.DelayBetweenRequests;
+    }
+
+    public async Task InitializeAsync()
+    {
+        // Очищаем очереди перед каждым тестом
+        await _fixture.ResetQueuesAsync();
+    }
+
+    public Task DisposeAsync()
+    {
+        // После теста ничего не делаем - очистка будет в следующем InitializeAsync
+        return Task.CompletedTask;
     }
 
     [Fact]
@@ -34,8 +45,6 @@ public class ScanFrontierRabbitMqTests : IClassFixture<RabbitMqFixture>
         // Assert
         result.Should().NotBeNull();
         result!.Url.Should().Be(url);
-
-        await Task.Delay(_delayBetweenRequests);
     }
 
     [Fact]
@@ -66,8 +75,6 @@ public class ScanFrontierRabbitMqTests : IClassFixture<RabbitMqFixture>
         // Assert
         results.Should().HaveCount(urls.Length);
         results.Select(r => r.Url).Should().BeEquivalentTo(urls);
-
-        await Task.Delay(_delayBetweenRequests);
     }
 
     [Fact]
@@ -78,8 +85,6 @@ public class ScanFrontierRabbitMqTests : IClassFixture<RabbitMqFixture>
 
         // Assert
         result.Should().BeNull();
-
-        await Task.Delay(_delayBetweenRequests);
     }
 
     [Fact]
@@ -96,8 +101,6 @@ public class ScanFrontierRabbitMqTests : IClassFixture<RabbitMqFixture>
         // Assert
         result.Should().NotBeNull();
         result.Url.Should().Be(url);
-
-        await Task.Delay(_delayBetweenRequests);
     }
 
     [Fact]
@@ -109,8 +112,6 @@ public class ScanFrontierRabbitMqTests : IClassFixture<RabbitMqFixture>
         // Assert
         await act.Should().ThrowAsync<InvalidOperationException>()
             .WithMessage("Очередь пуста");
-
-        await Task.Delay(_delayBetweenRequests);
     }
 
     [Fact]
@@ -136,13 +137,6 @@ public class ScanFrontierRabbitMqTests : IClassFixture<RabbitMqFixture>
         result1.Should().NotBeNull();
         result2.Should().BeNull();
         result3.Should().BeNull();
-
-        // We need to receive other messages (for consistency between start and end)
-        await Task.Delay(_delayBetweenRequests * 2);
-        await _sut.TryGetUrlAsync(CancellationToken.None);
-        await _sut.TryGetUrlAsync(CancellationToken.None);
-
-        await Task.Delay(_delayBetweenRequests);
     }
 
     [Fact]
@@ -174,8 +168,6 @@ public class ScanFrontierRabbitMqTests : IClassFixture<RabbitMqFixture>
         // Different domains should be available without politeness delays between them
         results.Should().HaveCount(urls.Length);
         results.Select(r => r.Url).Should().BeEquivalentTo(urls);
-
-        await Task.Delay(_delayBetweenRequests);
     }
 
     [Fact]
@@ -193,9 +185,9 @@ public class ScanFrontierRabbitMqTests : IClassFixture<RabbitMqFixture>
 
         // Act
         var results = new List<UrlObject>();
-        //using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        using var cts = new CancellationTokenSource(TimeSpan.FromSeconds(20));
 
-        await foreach (var urlObject in _sut.GetUrlsAsync(CancellationToken.None))
+        await foreach (var urlObject in _sut.GetUrlsAsync(cts.Token))
         {
             results.Add(urlObject);
             if (results.Count >= urls.Length)
@@ -207,8 +199,6 @@ public class ScanFrontierRabbitMqTests : IClassFixture<RabbitMqFixture>
         // Assert
         results.Should().HaveCount(urls.Length);
         results.Select(r => r.Url).Should().BeEquivalentTo(urls);
-
-        await Task.Delay(_delayBetweenRequests);
     }
 
     [Fact]
@@ -225,8 +215,6 @@ public class ScanFrontierRabbitMqTests : IClassFixture<RabbitMqFixture>
 
         // Assert
         result.Should().BeNull();
-
-        await Task.Delay(_delayBetweenRequests);
     }
 
     [Fact]
@@ -247,7 +235,5 @@ public class ScanFrontierRabbitMqTests : IClassFixture<RabbitMqFixture>
         // Assert
         result1.Should().NotBeNull();
         result2.Should().NotBeNull();
-
-        await Task.Delay(_delayBetweenRequests);
     }
 }

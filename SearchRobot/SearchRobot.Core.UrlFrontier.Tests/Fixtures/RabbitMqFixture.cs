@@ -116,4 +116,29 @@ public class RabbitMqFixture : IAsyncLifetime
 
         await _container.DisposeAsync();
     }
+
+    /// <summary>
+    /// Очищает все очереди и сбрасывает состояние между тестами
+    /// </summary>
+    public async Task ResetQueuesAsync()
+    {
+        // Очищаем все очереди в RabbitMQ через consumer
+        foreach (var queue in ((MqQueueFactory<UrlObject>)QueueFactory).Queues.Values)
+        {
+            try
+            {
+                // Вычитываем все сообщения из очереди до пустоты
+                while (await queue.DequeueAsync(CancellationToken.None) != null)
+                {
+                }
+            }
+            catch
+            {
+                // Игнорируем ошибки при очистке
+            }
+        }
+
+        // Даем время на обработку
+        await Task.Delay(100);
+    }
 }
