@@ -21,6 +21,13 @@ public class ScanFrontier(
     ILogger<ScanFrontier> logger)
     : BackgroundService
 {
+    private readonly TaskCompletionSource _initializationTcs = new();
+
+    /// <summary>
+    /// Task для ожидания полной инициализации ScanFrontier.
+    /// </summary>
+    public Task Initialized => _initializationTcs.Task;
+
     /// <summary>
     /// Запуск конвейера обработки URL (PriorityBlock -> PolitenessBlock).
     /// Вызывается автоматически при старте приложения.
@@ -34,9 +41,13 @@ public class ScanFrontier(
 
         logger.LogInformation("Цепочка блоков выстроена: PriorityBlock -> PolitenessBlock");
 
-        // Запускаем конвейер (StartAsync запустит все блоки последовательно)
+        // Запускаем конвейер (StartAsync запустит все блоки последовательно, но мы не дожидаемся подключений!)
         await priorityBlock.StartAsync(stoppingToken);
 
+        // Даем время на инициализацию фоновых задач
+        await Task.Delay(100, stoppingToken);
+
+        _initializationTcs.SetResult();
         logger.LogInformation("ScanFrontier успешно запущен!");
 
         // Ждем отмены (когда приложение завершается)
@@ -127,6 +138,11 @@ public class ScanFrontier(
             if (urlObject is not null)
             {
                 yield return urlObject;
+            }
+            else
+            {
+                // Задержка если очередь пуста, чтобы не жечь CPU (busy-wait)
+                await Task.Delay(TimeSpan.FromMilliseconds(150), cancellationToken);
             }
         }
     }
