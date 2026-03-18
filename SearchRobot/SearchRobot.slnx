@@ -1,0 +1,18 @@
+<Solution>
+  <Project Path="SearchRobot.Application/SearchRobot.Application.csproj" />
+  <Project Path="SearchRobot.WebApi/SearchRobot.WebApi.csproj" />
+  <Folder Name="/SearchRobot.Core/">
+    <Project Path="SearchRobot.Core.Common/SearchRobot.Core.Common.csproj" />
+    <Project Path="SearchRobot.Core.ContentParser/SearchRobot.Core.ContentParser.csproj" />
+    <Project Path="SearchRobot.Core.ContentSeen/SearchRobot.Core.ContentSeen.csproj" />
+    <Project Path="SearchRobot.Core.HtmlDownloader/SearchRobot.Core.HtmlDownloader.csproj" />
+    <Project Path="SearchRobot.Core.UrlFrontier.Abstractions/SearchRobot.Core.UrlFrontier.Abstractions.csproj" />
+    <Project Path="SearchRobot.Core.UrlFrontier.Infrastructure/SearchRobot.Core.UrlFrontier.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/SearchRobot.Core.Tests/">
+    <Project Path="SearchRobot.Core.ContentParser.Tests/SearchRobot.Core.ContentParser.Tests.csproj" />
+    <Project Path="SearchRobot.Core.ContentSeen.Tests/SearchRobot.Core.ContentSeen.Tests.csproj" />
+    <Project Path="SearchRobot.Core.HtmlDownloader.Tests/SearchRobot.Core.HtmlDownloader.Tests.csproj" />
+    <Project Path="SearchRobot.Core.UrlFrontier.Tests/SearchRobot.Core.UrlFrontier.Tests.csproj" />
+  </Folder>
+</Solution>

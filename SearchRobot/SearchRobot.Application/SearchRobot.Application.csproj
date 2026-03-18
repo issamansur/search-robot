@@ -7,13 +7,18 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\SearchRobot.Domain\SearchRobot.Domain.csproj" />
+    <ProjectReference Include="..\SearchRobot.Core.ContentParser\SearchRobot.Core.ContentParser.csproj" />
+    <ProjectReference Include="..\SearchRobot.Core.ContentSeen\SearchRobot.Core.ContentSeen.csproj" />
+    <ProjectReference Include="..\SearchRobot.Core.HtmlDownloader\SearchRobot.Core.HtmlDownloader.csproj" />
+    <ProjectReference Include="..\SearchRobot.Core.UrlFrontier.Infrastructure\SearchRobot.Core.UrlFrontier.Infrastructure.csproj" />
   </ItemGroup>
 
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.1" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.1" />
     <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.1" />
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.1.0" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.1" />
   </ItemGroup>
 
 </Project>
