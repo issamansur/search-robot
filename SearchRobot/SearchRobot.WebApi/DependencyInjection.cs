@@ -1,5 +1,4 @@
-using SearchRobot.Core.Common.Entities;
-using SearchRobot.Core.UrlFrontier.Infrastructure;
+using SearchRobot.Application;
 
 namespace SearchRobot.WebApi;
 
@@ -8,7 +7,9 @@ public static class DependencyInjection
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
         services.AddHealthChecks();
-        services.AddUrlFrontier<UrlObject>(configuration);
+
+        // Application слой регистрирует себя и все Core зависимости
+        services.AddApplication(configuration);
 
         return services;
     }
