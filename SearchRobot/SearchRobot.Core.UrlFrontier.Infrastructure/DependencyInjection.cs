@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 using RabbitMQ.Client;
 using SearchRobot.Core.UrlFrontier.Abstractions.Queues;
 using SearchRobot.Core.UrlFrontier.Infrastructure.Blocks;
+using SearchRobot.Core.UrlFrontier.Infrastructure.Options;
 using SearchRobot.Core.UrlFrontier.Infrastructure.Queues.InMemory;
 using SearchRobot.Core.UrlFrontier.Infrastructure.Queues.RabbitMq;
 using SearchRobot.Core.UrlFrontier.Infrastructure.Queues.RabbitMq.MessageBroker.Abstractions;
@@ -28,10 +29,11 @@ public static class DependencyInjection
         services.AddSingleton<ScanFrontier>();
         services.AddHostedService(provider => provider.GetRequiredService<ScanFrontier>());
 
-        // TODO: Add flag for RabbiMQ queues
-        var inMemory = true;
+        var options = configuration
+            .GetSection(UrlFrontierOptions.SectionName)
+            .Get<UrlFrontierOptions>() ?? new UrlFrontierOptions();
 
-        if (inMemory)
+        if (!options.UseRabbitMq)
         {
             // Queue factory for InMemory (Channel) queues
             services.AddSingleton<IQueueFactory<T>, InMemoryQueueFactory<T>>();
