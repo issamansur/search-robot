@@ -15,6 +15,15 @@ export interface DomainInfo {
   external: DomainInfo[];
 }
 
+export interface QueueInfo {
+  name: string;
+  messages: number;
+  messagesReady: number;
+  messagesUnacknowledged: number;
+  consumers: number;
+  state: string;
+}
+
 export interface Stats {
   total: number;
   errors: number;

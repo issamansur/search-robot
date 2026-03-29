@@ -9,10 +9,12 @@ import {
   useReactFlow,
   ReactFlowProvider,
   type Node,
+  type Edge,
 } from '@xyflow/react';
 import '@xyflow/react/dist/style.css';
 import { CrawlNode } from './components/CrawlNode';
 import { DomainNode } from './components/DomainNode';
+import { FrontierPage } from './pages/FrontierPage';
 import { fetchTree, fetchRoots, fetchDomains } from './api';
 import { treeToFlow } from './utils/treeToFlow';
 import { domainTreeToFlow } from './utils/domainTreeToFlow';
@@ -21,7 +23,7 @@ import './App.css';
 
 const nodeTypes = { crawlNode: CrawlNode, domainNode: DomainNode };
 
-type Mode = 'domains' | 'tree';
+type Mode = 'domains' | 'tree' | 'frontier';
 
 function countNodes(node: CrawlTreeNode): { total: number; errors: number; depth: number } {
   let total = 1, errors = node.hasError ? 1 : 0, depth = node.depth;
@@ -35,8 +37,8 @@ function countNodes(node: CrawlTreeNode): { total: number; errors: number; depth
 }
 
 function Graph() {
-  const [nodes, setNodes, onNodesChange] = useNodesState([]);
-  const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+  const [nodes, setNodes, onNodesChange] = useNodesState<Node>([]);
+  const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
   const { fitView } = useReactFlow();
 
   const [mode, setMode] = useState<Mode>('domains');
@@ -118,8 +120,6 @@ function Graph() {
     ? Math.round(((stats.total - stats.errors) / stats.total) * 100)
     : 0;
 
-  const selected = mode === 'domains' ? selectedDomain : selectedCrawl;
-
   return (
     <div className="layout">
       <aside className="sidebar">
@@ -135,6 +135,9 @@ function Graph() {
           </button>
           <button className={`tab ${mode === 'tree' ? 'tab--active' : ''}`} onClick={() => switchMode('tree')}>
             Страницы
+          </button>
+          <button className={`tab ${mode === 'frontier' ? 'tab--active' : ''}`} onClick={() => switchMode('frontier')}>
+            Граница
           </button>
         </div>
 
@@ -156,36 +159,40 @@ function Graph() {
           </div>
         )}
 
-        <div className="section section--row">
-          <div>
-            <label className="label">Max Depth</label>
-            <input className="input input--sm" type="number" min={1} max={15} value={maxDepth}
-              onChange={(e) => setMaxDepth(+e.target.value)} />
-          </div>
-          {mode === 'domains' && (
-            <div>
-              <label className="label">Top N</label>
-              <input
-                className="input input--sm"
-                type="number"
-                min={1}
-                placeholder="все"
-                value={topN ?? ''}
-                onChange={(e) => setTopN(e.target.value === '' ? undefined : +e.target.value)}
-              />
+        {mode !== 'frontier' && (
+          <>
+            <div className="section section--row">
+              <div>
+                <label className="label">Max Depth</label>
+                <input className="input input--sm" type="number" min={1} max={15} value={maxDepth}
+                  onChange={(e) => setMaxDepth(+e.target.value)} />
+              </div>
+              {mode === 'domains' && (
+                <div>
+                  <label className="label">Top N</label>
+                  <input
+                    className="input input--sm"
+                    type="number"
+                    min={1}
+                    placeholder="все"
+                    value={topN ?? ''}
+                    onChange={(e) => setTopN(e.target.value === '' ? undefined : +e.target.value)}
+                  />
+                </div>
+              )}
+              <div>
+                <label className="label">Интервал (с)</label>
+                <input className="input input--sm" type="number" min={1} max={120} value={pollSec}
+                  onChange={(e) => setPollSec(+e.target.value)} />
+              </div>
             </div>
-          )}
-          <div>
-            <label className="label">Интервал (с)</label>
-            <input className="input input--sm" type="number" min={1} max={120} value={pollSec}
-              onChange={(e) => setPollSec(+e.target.value)} />
-          </div>
-        </div>
 
-        <button className={`btn ${isPolling ? 'btn--stop' : 'btn--start'}`} onClick={isPolling ? stop : start}>
-          {isPolling ? '⏸ Остановить' : '▶ Запустить'}
-          {isPolling && <span className="pulse" />}
-        </button>
+            <button className={`btn ${isPolling ? 'btn--stop' : 'btn--start'}`} onClick={isPolling ? stop : start}>
+              {isPolling ? '⏸ Остановить' : '▶ Запустить'}
+              {isPolling && <span className="pulse" />}
+            </button>
+          </>
+        )}
 
         {error && <div className="error-box">{error}</div>}
 
@@ -241,7 +248,8 @@ function Graph() {
       </aside>
 
       <main className="canvas">
-        <ReactFlow
+        {mode === 'frontier' && <FrontierPage />}
+        {mode !== 'frontier' && <ReactFlow
           nodes={nodes}
           edges={edges}
           onNodesChange={onNodesChange}
@@ -264,9 +272,9 @@ function Graph() {
             zoomable
             pannable
           />
-        </ReactFlow>
+        </ReactFlow>}
 
-        {nodes.length === 0 && (
+        {mode !== 'frontier' && nodes.length === 0 && (
           <div className="empty">
             <div className="empty__icon">⬡</div>
             <div className="empty__title">Граф пустой</div>
