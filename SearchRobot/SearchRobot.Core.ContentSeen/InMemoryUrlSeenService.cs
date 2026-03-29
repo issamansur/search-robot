@@ -56,6 +56,24 @@ public class InMemoryUrlSeenService(ILogger<InMemoryUrlSeenService> logger) : IU
         return Task.CompletedTask;
     }
 
+    public Task<bool> TryMarkAsSeenAsync(string url, CancellationToken cancellationToken = default)
+    {
+        var normalizedUrl = NormalizeUrl(url);
+
+        bool added;
+        lock (_urlsLock)
+        {
+            added = _seenUrls.Add(normalizedUrl);
+        }
+
+        if (added)
+            logger.LogDebug("TryMarkAsSeen: new URL {Url} (normalized: {NormalizedUrl})", url, normalizedUrl);
+        else
+            logger.LogDebug("TryMarkAsSeen: already seen {Url}", url);
+
+        return Task.FromResult(added);
+    }
+
     // Content Hash Deduplication
 
     public Task<bool> HasSeenContentAsync(string contentHash, CancellationToken cancellationToken = default)

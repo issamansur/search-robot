@@ -25,6 +25,15 @@ public interface IUrlSeenService
     /// <param name="cancellationToken">Токен отмены.</param>
     Task MarkAsSeenAsync(string url, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Атомарно проверяет и помечает URL как обработанный.
+    /// Используй этот метод вместо HasSeenAsync + MarkAsSeenAsync, чтобы избежать race condition.
+    /// </summary>
+    /// <param name="url">URL для проверки и пометки.</param>
+    /// <param name="cancellationToken">Токен отмены.</param>
+    /// <returns>True, если URL новый (не был seen до этого вызова). False, если уже был.</returns>
+    Task<bool> TryMarkAsSeenAsync(string url, CancellationToken cancellationToken = default);
+
     // Content Hash Deduplication (дедупликация по контенту)
 
     /// <summary>
