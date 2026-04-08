@@ -1,6 +1,7 @@
 using Microsoft.OpenApi;
 using RabbitMQ.Client;
 using SearchRobot.Core.HtmlDownloader;
+using SearchRobot.Core.HtmlDownloader.WebApi.Options;
 using SearchRobot.Core.HtmlDownloader.WebApi.Workers;
 using SearchRobot.Core.UrlFrontier.Infrastructure.Options;
 using SearchRobot.Core.UrlFrontier.Infrastructure.Queues.RabbitMq.MessageBroker.Abstractions;
@@ -22,6 +23,11 @@ builder.Services.AddSwaggerGen(options =>
 
 // HtmlDownloader
 builder.Services.AddHtmlDownloader(builder.Configuration);
+
+// Downloader options
+builder.Services.AddOptions<DownloaderOptions>()
+    .Bind(builder.Configuration.GetSection(DownloaderOptions.SectionName))
+    .ValidateOnStart();
 
 // RabbitMQ
 var rabbitSection = builder.Configuration.GetSection("RabbitMQ");

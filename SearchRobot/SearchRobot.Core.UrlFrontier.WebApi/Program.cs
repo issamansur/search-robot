@@ -1,4 +1,3 @@
-using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.OpenApi;
 using SearchRobot.Core.Common.Entities;
 using SearchRobot.Core.UrlFrontier.Infrastructure;
@@ -33,5 +32,22 @@ app.UseHttpsRedirection();
 app.UseAuthorization();
 app.MapControllers();
 app.MapHealthChecks("/health");
+
+// Seed URLs
+var seedUrls = app.Configuration.GetSection("Frontier:SeedUrls").Get<string[]>() ?? [];
+if (seedUrls.Length > 0)
+{
+    var lifetime = app.Services.GetRequiredService<IHostApplicationLifetime>();
+    lifetime.ApplicationStarted.Register(async () =>
+    {
+        var frontier = app.Services.GetRequiredService<ScanFrontier>();
+        var logger = app.Services.GetRequiredService<ILogger<Program>>();
+
+        await frontier.Initialized;
+        await frontier.AddUrlsAsync(seedUrls, parentUrl: null, CancellationToken.None);
+
+        logger.LogInformation("Added {Count} seed URLs to frontier", seedUrls.Length);
+    });
+}
 
 app.Run();

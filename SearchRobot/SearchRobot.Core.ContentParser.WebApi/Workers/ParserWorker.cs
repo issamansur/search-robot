@@ -25,17 +25,21 @@ public class ParserWorker(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        logger.LogInformation("ParserWorker starting...");
+        logger.LogInformation("ParserWorker starting ({Workers} workers)...", Options.MaxConcurrentWorkers);
 
-        await queueConsumer.SubscribeAsync<DownloadedContent>(
-            QueuesConstants.ParseQueueName,
-            async content => await ProcessAsync(content, stoppingToken),
-            stoppingToken);
+        var workers = Enumerable
+            .Range(0, Options.MaxConcurrentWorkers)
+            .Select(workerId => queueConsumer.SubscribeAsync<DownloadedContent>(
+                QueuesConstants.ParseQueueName,
+                async content => await ProcessAsync(workerId, content, stoppingToken),
+                stoppingToken));
+
+        await Task.WhenAll(workers);
     }
 
-    private async Task ProcessAsync(DownloadedContent downloadedContent, CancellationToken cancellationToken)
+    private async Task ProcessAsync(int workerId, DownloadedContent downloadedContent, CancellationToken cancellationToken)
     {
-        logger.LogDebug("Parsing URL: {Url}", downloadedContent.Url);
+        logger.LogDebug("Worker {WorkerId} parsing URL: {Url}", workerId, downloadedContent.Url);
 
         // 1. Сохраняем сырой HTML в S3
         var htmlStorageKey = await htmlStorage.SaveAsync(downloadedContent.Url, downloadedContent.HtmlContent, cancellationToken);
@@ -56,7 +60,8 @@ public class ParserWorker(
             cancellationToken);
 
         logger.LogInformation(
-            "Parsed: {Url} | Links: {LinkCount} | Title: {Title}",
+            "Worker {WorkerId} parsed: {Url} | Links: {LinkCount} | Title: {Title}",
+            workerId,
             downloadedContent.Url,
             analysisResult.Links.Count,
             analysisResult.Metadata.Title ?? "N/A");
