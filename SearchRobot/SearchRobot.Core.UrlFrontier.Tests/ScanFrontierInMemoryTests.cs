@@ -106,7 +106,7 @@ public class ScanFrontierInMemoryTests : IAsyncLifetime
         };
 
         // Act
-        await _sut.AddUrlsAsync(urls, CancellationToken.None);
+        await _sut.AddUrlsAsync(urls, null, CancellationToken.None);
         await Task.Delay(urls.Length * _delayBetweenRequests + DefaultDelayOfRequest);
 
         var results = new List<UrlObject>();
@@ -173,7 +173,7 @@ public class ScanFrontierInMemoryTests : IAsyncLifetime
         };
 
         // Act
-        await _sut.AddUrlsAsync(urls, CancellationToken.None);
+        await _sut.AddUrlsAsync(urls, null, CancellationToken.None);
         await Task.Delay(DefaultDelayOfRequest);
 
         var result1 = await _sut.TryGetUrlAsync(CancellationToken.None);
@@ -196,7 +196,7 @@ public class ScanFrontierInMemoryTests : IAsyncLifetime
         };
 
         // Act
-        await _sut.AddUrlsAsync(urls, CancellationToken.None);
+        await _sut.AddUrlsAsync(urls, null, CancellationToken.None);
         await Task.Delay(DefaultDelayOfRequest);
 
         var results = new List<UrlObject>();
@@ -225,7 +225,7 @@ public class ScanFrontierInMemoryTests : IAsyncLifetime
             "https://google.com/page2",
             "https://github.com/page3"
         };
-        await _sut.AddUrlsAsync(urls, CancellationToken.None);
+        await _sut.AddUrlsAsync(urls, null, CancellationToken.None);
         await Task.Delay(DefaultDelayOfRequest);
 
         // Act
@@ -253,7 +253,7 @@ public class ScanFrontierInMemoryTests : IAsyncLifetime
         var urls = Array.Empty<string>();
 
         // Act
-        await _sut.AddUrlsAsync(urls, CancellationToken.None);
+        await _sut.AddUrlsAsync(urls, null, CancellationToken.None);
         await Task.Delay(DefaultDelayOfRequest);
 
         var result = await _sut.TryGetUrlAsync(CancellationToken.None);

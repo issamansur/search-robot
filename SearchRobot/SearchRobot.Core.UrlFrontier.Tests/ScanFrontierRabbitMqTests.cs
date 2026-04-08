@@ -59,7 +59,7 @@ public class ScanFrontierRabbitMqTests : IClassFixture<RabbitMqFixture>, IAsyncL
         };
 
         // Act
-        await _sut.AddUrlsAsync(urls, CancellationToken.None);
+        await _sut.AddUrlsAsync(urls, null, CancellationToken.None);
         await Task.Delay(urls.Length * _delayBetweenRequests + DefaultDelayOfRequest);
 
         var results = new List<UrlObject>();
@@ -126,7 +126,7 @@ public class ScanFrontierRabbitMqTests : IClassFixture<RabbitMqFixture>, IAsyncL
         };
 
         // Act
-        await _sut.AddUrlsAsync(urls, CancellationToken.None);
+        await _sut.AddUrlsAsync(urls, null, CancellationToken.None);
         await Task.Delay(DefaultDelayOfRequest);
 
         var result1 = await _sut.TryGetUrlAsync(CancellationToken.None);
@@ -151,7 +151,7 @@ public class ScanFrontierRabbitMqTests : IClassFixture<RabbitMqFixture>, IAsyncL
         };
 
         // Act
-        await _sut.AddUrlsAsync(urls, CancellationToken.None);
+        await _sut.AddUrlsAsync(urls, null, CancellationToken.None);
         await Task.Delay(DefaultDelayOfRequest);
 
         var results = new List<UrlObject>();
@@ -180,7 +180,7 @@ public class ScanFrontierRabbitMqTests : IClassFixture<RabbitMqFixture>, IAsyncL
             "https://google.com/page2",
             "https://github.com/page3"
         };
-        await _sut.AddUrlsAsync(urls, CancellationToken.None);
+        await _sut.AddUrlsAsync(urls, null, CancellationToken.None);
         await Task.Delay(DefaultDelayOfRequest);
 
         // Act
@@ -208,7 +208,7 @@ public class ScanFrontierRabbitMqTests : IClassFixture<RabbitMqFixture>, IAsyncL
         var urls = Array.Empty<string>();
 
         // Act
-        await _sut.AddUrlsAsync(urls, CancellationToken.None);
+        await _sut.AddUrlsAsync(urls, null, CancellationToken.None);
         await Task.Delay(DefaultDelayOfRequest);
 
         var result = await _sut.TryGetUrlAsync(CancellationToken.None);

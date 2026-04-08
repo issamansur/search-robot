@@ -1,5 +1,8 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Polly;
+using Polly.Retry;
+using Polly.Timeout;
 
 namespace SearchRobot.Core.HtmlDownloader;
 
@@ -19,27 +22,26 @@ public static class DependencyInjection
             .ConfigureHttpClient(client =>
             {
                 client.Timeout = TimeSpan.FromSeconds(30);
-                // Accept-Encoding добавляется автоматически благодаря AutomaticDecompression
             })
-            .AddStandardResilienceHandler(options =>
+            .AddResilienceHandler("HtmlDownloader", pipeline =>
             {
-                // Retry: 3 попытки с exponential backoff
-                options.Retry.MaxRetryAttempts = 3;
-                options.Retry.Delay = TimeSpan.FromSeconds(1);
-                options.Retry.BackoffType = Polly.DelayBackoffType.Exponential;
-                options.Retry.UseJitter = true;
+                // Timeout на одну попытку
+                pipeline.AddTimeout(TimeSpan.FromSeconds(30));
 
-                // Circuit Breaker: открывается после 5 ошибок подряд
-                options.CircuitBreaker.FailureRatio = 0.5;
-                options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(60); // Минимум 2x AttemptTimeout
-                options.CircuitBreaker.MinimumThroughput = 5;
-                options.CircuitBreaker.BreakDuration = TimeSpan.FromSeconds(30);
+                // Retry: 2 попытки, только на transient ошибки
+                pipeline.AddRetry(new Polly.Retry.RetryStrategyOptions<HttpResponseMessage>
+                {
+                    MaxRetryAttempts = 2,
+                    Delay = TimeSpan.FromSeconds(1),
+                    BackoffType = Polly.DelayBackoffType.Exponential,
+                    UseJitter = true,
+                    ShouldHandle = new PredicateBuilder<HttpResponseMessage>()
+                        .Handle<HttpRequestException>()
+                        .HandleResult(r => (int)r.StatusCode >= 500),
+                });
 
-                // Timeout: 30 секунд на запрос
-                options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(30);
-
-                // Total Timeout: 2 минуты на все попытки
-                options.TotalRequestTimeout.Timeout = TimeSpan.FromMinutes(2);
+                // Total timeout на все попытки
+                pipeline.AddTimeout(TimeSpan.FromMinutes(2));
             });
 
         services.AddRobotsTxtService();
@@ -65,17 +67,9 @@ public static class DependencyInjection
                 client.DefaultRequestHeaders.Add("Accept-Language", "en-US,en;q=0.9");
                 client.DefaultRequestHeaders.Add("Accept-Encoding", "gzip, deflate");
             })
-            .AddStandardResilienceHandler(options =>
+            .AddResilienceHandler("RobotsTxt", pipeline =>
             {
-                // Для robots.txt достаточно одной попытки
-                options.Retry.MaxRetryAttempts = 1;
-                options.Retry.Delay = TimeSpan.FromSeconds(1);
-
-                // Circuit Breaker для robots.txt
-                options.CircuitBreaker.SamplingDuration = TimeSpan.FromSeconds(20); // Минимум 2x AttemptTimeout
-
-                options.AttemptTimeout.Timeout = TimeSpan.FromSeconds(10);
-                options.TotalRequestTimeout.Timeout = TimeSpan.FromSeconds(15);
+                pipeline.AddTimeout(TimeSpan.FromSeconds(10));
             });
     }
 }

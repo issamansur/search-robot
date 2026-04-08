@@ -11,14 +11,16 @@
     <ProjectReference Include="..\SearchRobot.Core.ContentSeen\SearchRobot.Core.ContentSeen.csproj" />
     <ProjectReference Include="..\SearchRobot.Core.HtmlDownloader\SearchRobot.Core.HtmlDownloader.csproj" />
     <ProjectReference Include="..\SearchRobot.Core.UrlFrontier.Infrastructure\SearchRobot.Core.UrlFrontier.Infrastructure.csproj" />
+    <ProjectReference Include="..\SearchRobot.Infrastructure.Persistence\SearchRobot.Infrastructure.Persistence.csproj" />
+    <ProjectReference Include="..\SearchRobot.Infrastructure.Storage\SearchRobot.Infrastructure.Storage.csproj" />
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.1" />
-    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.1" />
-    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.5" />
+    <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="10.0.5" />
+    <PackageReference Include="Microsoft.Extensions.Hosting.Abstractions" Version="10.0.5" />
     <PackageReference Include="Microsoft.Extensions.Http.Resilience" Version="10.1.0" />
-    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.1" />
+    <PackageReference Include="Microsoft.Extensions.Options" Version="10.0.5" />
   </ItemGroup>
 
 </Project>

@@ -17,6 +17,12 @@ public class WebCrawlerOptions
     public int MaxConcurrentWorkers { get; set; } = 5;
 
     /// <summary>
+    /// Максимальное количество параллельных парсеров.
+    /// По умолчанию 3.
+    /// </summary>
+    public int MaxConcurrentParsers { get; set; } = 3;
+
+    /// <summary>
     /// Домены, которые нужно исключить из краулинга.
     /// </summary>
     public HashSet<string> ExcludedDomains { get; set; } = new();

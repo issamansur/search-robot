@@ -9,7 +9,8 @@ public class PolitenessSelector : BaseSelector<UrlObject>
 {
     private int _currentIndex;
 
-    private readonly ConcurrentDictionary<IQueue<UrlObject>, (DateTime LastRequest, DateTime AddedAt)> _lastRequestTimes = new();
+    private readonly ConcurrentDictionary<IQueue<UrlObject>, SemaphoreSlim> _queueLocks = new();
+    private readonly ConcurrentDictionary<IQueue<UrlObject>, DateTime> _lastRequestTimes = new();
 
     public TimeSpan DelayBetweenRequests => TimeSpan.FromSeconds(1);
 
@@ -20,42 +21,45 @@ public class PolitenessSelector : BaseSelector<UrlObject>
         if (count == 0) return null;
 
         // Работаем целиком в координатах снимка
-        _currentIndex %= count;
+        var startIndex = Interlocked.Increment(ref _currentIndex) % count;
 
-        for (int i = 0; i < count; i++)
+        for (var i = 0; i < count; i++)
         {
-            var idx = _currentIndex;
-            _currentIndex = (idx + 1) % count;
-
+            var idx = (startIndex + i) % count;
             var queue = qs[idx];
 
-            if (_lastRequestTimes.TryGetValue(queue, out var timeInfo))
-            {
-                var timeSinceLastRequest = DateTime.UtcNow - timeInfo.LastRequest;
-                if (timeSinceLastRequest < DelayBetweenRequests)
-                {
-                    // Еще рано обращаться к этому домену, пропускаем
-                    continue;
-                }
-            }
+            var semaphore = _queueLocks.GetOrAdd(queue, _ => new SemaphoreSlim(1, 1));
 
-            using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            cts.CancelAfter(PerQueuePollTimeout);
+            // Используем неблокирующую попытку захвата
+            if (!await semaphore.WaitAsync(0, cancellationToken))
+            {
+                // Очередь занята другим потоком, пропускаем
+                continue;
+            }
 
             try
             {
-                var url = await queue.DequeueAsync(cts.Token);
+                // Проверяем время под блокировкой
+                if (_lastRequestTimes.TryGetValue(queue, out var lastRequest))
+                {
+                    var timeSinceLastRequest = DateTime.UtcNow - lastRequest;
+                    if (timeSinceLastRequest < DelayBetweenRequests)
+                    {
+                        // Еще рано обращаться к этому домену, пропускаем
+                        continue;
+                    }
+                }
+
+                var url = await queue.DequeueAsync(cancellationToken);
                 if (url is null) continue;
 
-                var now = DateTime.UtcNow;
-                _lastRequestTimes[queue] = (LastRequest: now,
-                    AddedAt: timeInfo.AddedAt == default ? now : timeInfo.AddedAt);
+                _lastRequestTimes[queue] = DateTime.UtcNow;
 
                 return url;
             }
-            catch (OperationCanceledException)
+            finally
             {
-                if (cancellationToken.IsCancellationRequested) throw;
+                semaphore.Release();
             }
         }
 

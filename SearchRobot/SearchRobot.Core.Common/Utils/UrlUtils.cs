@@ -4,18 +4,26 @@ namespace SearchRobot.Core.Common.Utils;
 
 public static class UrlUtils
 {
+    /// <summary>
+    /// Возвращает корневой домен для политики вежливости (rate limiting).
+    /// ads.google.com → google.com, www.example.co.uk → example.co.uk
+    /// </summary>
     public static string GetDomain(UrlObject urlObject)
     {
         try
         {
-            var uri = new Uri(urlObject.Url);
-            return uri.Host; // Возвращаем хост (например: "example.com")
+            var host = new Uri(urlObject.Url).Host;
+            return GetRootDomain(host);
         }
         catch (UriFormatException)
         {
-            // Если URL невалидный, возвращаем оригинальную строку
-            // В продакшене лучше логировать это
             return urlObject.Url;
         }
+    }
+
+    private static string GetRootDomain(string host)
+    {
+        var parts = host.Split('.');
+        return parts.Length > 2 ? string.Join(".", parts[^2..]) : host;
     }
 }

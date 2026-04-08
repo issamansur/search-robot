@@ -1,8 +1,14 @@
 namespace SearchRobot.Core.UrlFrontier.Abstractions.Queues;
 
-public abstract class BaseQueue<T>(string name) : IQueue<T>
+public abstract class BaseQueue<T> : IQueue<T>
 {
-    public string QueueName { get; } = name;
+    public string QueueName { get; }
+
+    protected BaseQueue(string name)
+    {
+        QueueName = name;
+        Console.WriteLine($"Queue {QueueName} ({GetHashCode()}) was created");
+    }
 
     public abstract Task EnqueueAsync(T element, CancellationToken cancellationToken);
 

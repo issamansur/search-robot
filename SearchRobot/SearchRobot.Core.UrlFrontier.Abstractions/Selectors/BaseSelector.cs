@@ -9,6 +9,11 @@ public abstract class BaseSelector<T> : IQueueSelector<T>
     protected static readonly TimeSpan PerQueuePollTimeout = TimeSpan.FromMilliseconds(50);
     private readonly Lock _sync = new();
 
+    protected BaseSelector()
+    {
+        Console.WriteLine($"{GetType().Name} ({GetHashCode()}) was created.");
+    }
+
     public List<IQueue<T>> Queues { get; init; } = [];
 
     public void RegisterQueue(IQueue<T> queue)
@@ -18,6 +23,7 @@ public abstract class BaseSelector<T> : IQueueSelector<T>
             if (!Queues.Contains(queue))
             {
                 Queues.Add(queue);
+                Console.WriteLine($"{GetType().Name} ({GetHashCode()}) register new queue: {queue.QueueName} ({queue.GetHashCode()}). New count: ({Queues.Count})");
             }
         }
     }

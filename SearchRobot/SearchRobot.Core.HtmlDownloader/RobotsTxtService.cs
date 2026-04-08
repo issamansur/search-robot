@@ -94,7 +94,7 @@ public class RobotsTxtService(
         }
         catch (Exception ex)
         {
-            logger.LogWarning(ex, "Failed to fetch robots.txt from {Domain}. Allowing all by default.", domain);
+            logger.LogWarning("Failed to fetch robots.txt from {Domain}: {Error}. Allowing all by default.", domain, ex.Message);
             var rules = RobotsTxtRules.AllowAll();
             _cache[cacheKey] = rules;
             return rules;

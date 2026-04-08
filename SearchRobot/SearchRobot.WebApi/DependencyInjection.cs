@@ -6,9 +6,7 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddInfrastructure(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddHealthChecks();
-
-        // Application слой регистрирует себя и все Core зависимости
+        // Application слой регистрирует себя и все Core зависимости (включая Persistence)
         services.AddApplication(configuration);
 
         return services;

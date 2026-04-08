@@ -77,14 +77,15 @@ public class ScanFrontier(
     /// Добавить несколько URL за один раз.
     /// </summary>
     /// <param name="urls">Коллекция URL для обработки.</param>
+    /// <param name="parentUrl">URL-реферер.</param>
     /// <param name="cancellationToken">Токен отмены.</param>
-    public async Task AddUrlsAsync(IEnumerable<string> urls, CancellationToken cancellationToken = default)
+    public async Task AddUrlsAsync(IEnumerable<string> urls, string? parentUrl = null, CancellationToken cancellationToken = default)
     {
         var inputQueue = queueFactory.CreateOrGetSimpleQueue(QueuesConstants.BeforePriorityQueueName);
 
         foreach (var url in urls)
         {
-            var urlObject = new UrlObject(url);
+            var urlObject = new UrlObject(url, parentUrl: parentUrl);
             await inputQueue.EnqueueAsync(urlObject, cancellationToken);
         }
     }

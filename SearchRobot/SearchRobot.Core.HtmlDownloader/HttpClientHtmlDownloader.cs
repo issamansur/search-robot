@@ -171,7 +171,7 @@ public class HttpClientHtmlDownloader(
         }
         catch (HttpRequestException ex)
         {
-            logger.LogWarning(ex, "HTTP error downloading {Url}", url);
+            logger.LogWarning("HTTP error downloading {Url}: {Error}", url, ex.Message);
             return DownloadResult.Failed(
                 $"HTTP error: {ex.Message}",
                 HttpStatusCode.BadGateway,

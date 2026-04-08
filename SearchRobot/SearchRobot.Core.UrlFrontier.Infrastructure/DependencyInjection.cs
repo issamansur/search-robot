@@ -29,9 +29,12 @@ public static class DependencyInjection
         services.AddSingleton<ScanFrontier>();
         services.AddHostedService(provider => provider.GetRequiredService<ScanFrontier>());
 
-        var options = configuration
-            .GetSection(UrlFrontierOptions.SectionName)
-            .Get<UrlFrontierOptions>() ?? new UrlFrontierOptions();
+        var frontierSection = configuration.GetSection(UrlFrontierOptions.SectionName);
+        var options = frontierSection.Get<UrlFrontierOptions>() ?? new UrlFrontierOptions();
+
+        services.AddOptions<UrlFrontierOptions>()
+            .Bind(frontierSection)
+            .ValidateOnStart();
 
         if (!options.UseRabbitMq)
         {
@@ -41,34 +44,29 @@ public static class DependencyInjection
         else
         {
             // Queue factory for MQ queues
+            var rabbitSection = configuration.GetSection("RabbitMQ");
+            var rabbitOptions = rabbitSection.Get<RabbitMqOptions>() ?? new RabbitMqOptions();
+
+            services.AddOptions<RabbitMqOptions>()
+                .Bind(rabbitSection)
+                .ValidateOnStart();
+
             services.AddSingleton<IQueueFactory<T>, MqQueueFactory<T>>();
 
-            // RabbitMQ settings
-            services.Configure<RabbitMqOptions>(configuration.GetSection("RabbitMQ"));
-
-            // RabbitMQ connection helpers
             services.AddSingleton<RabbitMqConnectionManager>();
             services.AddSingleton<IQueueProducer, RabbitMqProducer>();
             services.AddSingleton<IQueueConsumer, RabbitMqConsumer>();
 
-            // RabbitMQ Health Check
-            var rabbitMqOptions = configuration.GetSection("RabbitMQ").Get<RabbitMqOptions>();
-            if (rabbitMqOptions != null)
-            {
-                var connectionString = $"amqp://{rabbitMqOptions.User}:{rabbitMqOptions.Password}@{rabbitMqOptions.Host}:{rabbitMqOptions.Port}";
+            var connectionString = $"amqp://{rabbitOptions.User}:{rabbitOptions.Password}@{rabbitOptions.Host}:{rabbitOptions.Port}";
 
-                services
-                    .AddSingleton<IConnection>(_ =>
-                    {
-                        var factory = new ConnectionFactory
-                        {
-                            Uri = new Uri(connectionString),
-                        };
-                        return factory.CreateConnectionAsync().GetAwaiter().GetResult();
-                    })
-                    .AddHealthChecks()
-                    .AddRabbitMQ();
-            }
+            services
+                .AddSingleton<IConnection>(_ =>
+                {
+                    var factory = new ConnectionFactory { Uri = new Uri(connectionString) };
+                    return factory.CreateConnectionAsync().GetAwaiter().GetResult();
+                })
+                .AddHealthChecks()
+                .AddRabbitMQ();
         }
     }
 }

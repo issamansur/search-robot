@@ -48,7 +48,7 @@ public class TestPipelineController(ScanFrontier scanFrontier) : ControllerBase
             "https://google.com/maps",
         };
 
-        await scanFrontier.AddUrlsAsync(urls, cancellationToken);
+        await scanFrontier.AddUrlsAsync(urls, null, cancellationToken);
 
         return Ok(new
         {
