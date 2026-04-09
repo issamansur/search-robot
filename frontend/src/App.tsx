@@ -15,6 +15,7 @@ import '@xyflow/react/dist/style.css';
 import { CrawlNode } from './components/CrawlNode';
 import { DomainNode } from './components/DomainNode';
 import { FrontierPage } from './pages/FrontierPage';
+import { StoragePageViewer } from './pages/StoragePage';
 import { fetchTree, fetchRoots, fetchDomains } from './api';
 import { treeToFlow } from './utils/treeToFlow';
 import { domainTreeToFlow } from './utils/domainTreeToFlow';
@@ -23,7 +24,7 @@ import './App.css';
 
 const nodeTypes = { crawlNode: CrawlNode, domainNode: DomainNode };
 
-type Mode = 'domains' | 'tree' | 'frontier';
+type Mode = 'domains' | 'tree' | 'frontier' | 'storage';
 
 function countNodes(node: CrawlTreeNode): { total: number; errors: number; depth: number } {
   let total = 1, errors = node.hasError ? 1 : 0, depth = node.depth;
@@ -139,6 +140,9 @@ function Graph() {
           <button className={`tab ${mode === 'frontier' ? 'tab--active' : ''}`} onClick={() => switchMode('frontier')}>
             Граница
           </button>
+          <button className={`tab ${mode === 'storage' ? 'tab--active' : ''}`} onClick={() => switchMode('storage')}>
+            Контент
+          </button>
         </div>
 
         {mode === 'tree' && (
@@ -159,7 +163,7 @@ function Graph() {
           </div>
         )}
 
-        {mode !== 'frontier' && (
+        {mode !== 'frontier' && mode !== 'storage' && (
           <>
             <div className="section section--row">
               <div>
@@ -249,7 +253,8 @@ function Graph() {
 
       <main className="canvas">
         {mode === 'frontier' && <FrontierPage />}
-        {mode !== 'frontier' && <ReactFlow
+        {mode === 'storage' && <StoragePageViewer />}
+        {mode !== 'frontier' && mode !== 'storage' && <ReactFlow
           nodes={nodes}
           edges={edges}
           onNodesChange={onNodesChange}
@@ -274,7 +279,7 @@ function Graph() {
           />
         </ReactFlow>}
 
-        {mode !== 'frontier' && nodes.length === 0 && (
+        {mode !== 'frontier' && mode !== 'storage' && nodes.length === 0 && (
           <div className="empty">
             <div className="empty__icon">⬡</div>
             <div className="empty__title">Граф пустой</div>

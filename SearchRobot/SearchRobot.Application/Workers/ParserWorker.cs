@@ -67,8 +67,16 @@ public class ParserWorker(
     {
         logger.LogDebug("Parsing URL: {Url}", downloadedContent.Url);
 
-        // 1. Сохраняем сырой HTML в S3
-        var htmlStorageKey = await htmlStorage.SaveAsync(downloadedContent.Url, downloadedContent.HtmlContent, cancellationToken);
+        // 1. Сохраняем сырой HTML в S3 (необязательно — если MinIO недоступен, продолжаем без ключа)
+        string? htmlStorageKey = null;
+        try
+        {
+            htmlStorageKey = await htmlStorage.SaveAsync(downloadedContent.Url, downloadedContent.HtmlContent, cancellationToken);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "S3 save failed for {Url}, continuing without storage key", downloadedContent.Url);
+        }
 
         // 2. Дедупликация по контенту
         var contentHash = ComputeSha256Hash(downloadedContent.HtmlContent);

@@ -1,5 +1,6 @@
 using Microsoft.OpenApi;
 using SearchRobot.Infrastructure.Persistence;
+using SearchRobot.Infrastructure.Storage;
 using SearchRobot.WebApi.CrawlTree.RabbitMq;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -22,6 +23,7 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 builder.Services.AddPersistence(builder.Configuration);
+builder.Services.AddHtmlStorage(builder.Configuration);
 builder.Services.AddHttpClient();
 builder.Services.AddScoped<RabbitMqManagementService>();
 

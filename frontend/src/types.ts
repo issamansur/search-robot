@@ -24,6 +24,24 @@ export interface QueueInfo {
   state: string;
 }
 
+export interface StoragePage {
+  id: string;
+  sourceUrl: string;
+  title: string | null;
+  domain: string;
+  crawledAt: string;
+  wordCount: number;
+  htmlStorageKey: string;
+  hasError: boolean;
+}
+
+export interface StoragePageList {
+  total: number;
+  page: number;
+  pageSize: number;
+  items: StoragePage[];
+}
+
 export interface Stats {
   total: number;
   errors: number;

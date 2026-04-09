@@ -12,6 +12,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\SearchRobot.Infrastructure.Persistence\SearchRobot.Infrastructure.Persistence.csproj" />
+    <ProjectReference Include="..\SearchRobot.Infrastructure.Storage\SearchRobot.Infrastructure.Storage.csproj" />
   </ItemGroup>
 
 </Project>

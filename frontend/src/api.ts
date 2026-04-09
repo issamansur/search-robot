@@ -1,4 +1,4 @@
-import type { CrawlTreeNode, DomainInfo, QueueInfo } from './types';
+import type { CrawlTreeNode, DomainInfo, QueueInfo, StoragePageList } from './types';
 
 const BASE = '/api/crawl-tree';
 const QUEUES_BASE = '/api/queues';
@@ -21,6 +21,18 @@ export async function fetchDomains(maxDepth = 5, topN?: number): Promise<DomainI
   const res = await fetch(`${BASE}/domains?${params}`);
   if (!res.ok) throw new Error(await res.text());
   return res.json();
+}
+
+export async function fetchStoragePages(search = '', page = 1, pageSize = 30): Promise<StoragePageList> {
+  const params = new URLSearchParams({ page: String(page), pageSize: String(pageSize) });
+  if (search) params.set('search', search);
+  const res = await fetch(`/api/storage/pages?${params}`);
+  if (!res.ok) throw new Error(await res.text());
+  return res.json();
+}
+
+export function getStorageContentUrl(key: string): string {
+  return `/api/storage/content?key=${encodeURIComponent(key)}`;
 }
 
 export async function fetchQueues(type = 'All'): Promise<QueueInfo[]> {

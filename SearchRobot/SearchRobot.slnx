@@ -17,6 +17,7 @@
     <Project Path="SearchRobot.Core.UrlFrontier.Infrastructure/SearchRobot.Core.UrlFrontier.Infrastructure.csproj" />
   </Folder>
   <Folder Name="/SearchRobot.Infrastructure/">
+    <Project Path="SearchRobot.Infrastructure.Cleaner/SearchRobot.Infrastructure.Cleaner.csproj" />
     <Project Path="SearchRobot.Infrastructure.Persistence/SearchRobot.Infrastructure.Persistence.csproj" />
     <Project Path="SearchRobot.Infrastructure.Storage/SearchRobot.Infrastructure.Storage.csproj" />
     <Project Path="SearchRobot.Migrator/SearchRobot.Migrator.csproj" />
