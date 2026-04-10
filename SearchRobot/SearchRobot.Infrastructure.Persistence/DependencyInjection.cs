@@ -29,7 +29,6 @@ public static class DependencyInjection
             options.UseNpgsql(connectionString));
 
         services.AddScoped<IContentStorage, PostgresContentStorage>();
-        services.AddScoped<CrawlTreeService>();
         services.AddScoped<DomainTreeService>();
 
         // DomainParser — Singleton, потокобезопасен, PSL грузится один раз
