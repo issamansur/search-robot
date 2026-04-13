@@ -132,7 +132,7 @@ export function DomainsSidebar() {
             onChange={(e) => setTopN(e.target.value === '' ? undefined : +e.target.value)} />
         </div>
         <div>
-          <label className="label">Интервал (с)</label>
+          <label className="label">Polling (s)</label>
           <input className="input input--sm" type="number" min={1} max={120} value={pollSec}
             onChange={(e) => setPollSec(+e.target.value)} />
         </div>
