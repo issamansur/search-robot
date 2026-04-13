@@ -188,6 +188,7 @@ export function DomainsCanvas() {
         nodeTypes={nodeTypes}
         defaultEdgeOptions={{ type: 'smoothstep' }}
         onNodeClick={(_, node: Node) => setSelected(node.data as unknown as DomainInfo)}
+        minZoom={0.05}
         fitView
       >
         <Background color="#1e293b" gap={24} />
