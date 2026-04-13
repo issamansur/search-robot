@@ -54,9 +54,9 @@ export function DomainsProvider({ children }: { children: React.ReactNode }) {
   const [edges, setEdges, onEdgesChange] = useEdgesState<Edge>([]);
   const { fitView } = useReactFlow();
 
-  const [maxDepth, setMaxDepth] = useState(5);
-  const [topN, setTopN] = useState<number | undefined>(undefined);
-  const [pollSec, setPollSec] = useState(5);
+  const [maxDepth, setMaxDepth] = useState(15);
+  const [topN, setTopN] = useState<number | undefined>(3);
+  const [pollSec, setPollSec] = useState(1);
   const [isPolling, setIsPolling] = useState(false);
   const [error, setError] = useState('');
   const [selected, setSelected] = useState<DomainInfo | null>(null);

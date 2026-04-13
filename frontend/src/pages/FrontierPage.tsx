@@ -74,7 +74,7 @@ const useFrontier = () => {
 
 export function FrontierProvider({ children }: { children: React.ReactNode }) {
   const [queues, setQueues]         = useState<QueueInfo[]>([]);
-  const [pollSec, setPollSec]       = useState(5);
+  const [pollSec, setPollSec]       = useState(1);
   const [isPolling, setIsPolling]   = useState(false);
   const [error, setError]           = useState('');
   const [lastUpdate, setLastUpdate] = useState('');
