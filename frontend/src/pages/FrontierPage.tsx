@@ -35,6 +35,9 @@ function groupIntoStages(queues: QueueInfo[]): Stage[] {
     else if (q.name === 'ParseQueue')                            stages[5].queues.push(q);
     else                                                         stages[0].queues.push(q);
   }
+
+  stages[3].queues.sort((a, b) => b.messages - a.messages);
+
   return stages;
 }
 
